@@ -3,98 +3,195 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Valentine</title>
+  <title>Valentine 💗</title>
   <style>
     :root{
-      --pink1:#ff4fa3;
-      --pink2:#ff9acb;
-      --pink3:#ffd1e6;
-      --text:#7a0b45;
+      --pink1:#ff3aa0;
+      --pink2:#ff7fbe;
+      --pink3:#ffd1e8;
       --bg1:#ffe6f2;
       --bg2:#ffd0e6;
+      --text:#7a0b45;
+      --shadow: rgba(122, 11, 69, 0.25);
     }
+
+    *{ box-sizing: border-box; }
 
     body{
       margin:0;
       height:100vh;
-      display:grid;
-      place-items:center;
+      overflow:hidden;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: radial-gradient(circle at top, var(--bg1), var(--bg2));
-    }
-
-    /* overlay modal */
-    .overlay{
-      position:fixed;
-      inset:0;
-      background: rgba(255, 105, 180, 0.25);
+      color: var(--text);
       display:grid;
       place-items:center;
-      padding:24px;
+      padding: 18px;
     }
 
-    .modal{
-      width:min(520px, 92vw);
+    .card{
+      width:min(640px, 94vw);
       background: linear-gradient(180deg, #fff, var(--pink3));
       border: 3px solid var(--pink2);
-      border-radius: 22px;
-      box-shadow: 0 18px 60px rgba(122, 11, 69, 0.25);
-      padding: 28px 22px;
+      border-radius: 26px;
+      box-shadow: 0 18px 60px var(--shadow);
+      padding: 28px 22px 26px;
       text-align:center;
-      color: var(--text);
-    }
-
-    .title{
-      font-size: clamp(22px, 4vw, 34px);
-      font-weight: 800;
-      margin: 0 0 18px;
-      letter-spacing: 0.3px;
-      text-transform: lowercase;
+      position: relative;
     }
 
     .heart{
-      font-size: 42px;
-      margin-bottom: 10px;
-      filter: drop-shadow(0 6px 10px rgba(255,79,163,.35));
+      font-size: 44px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 8px 14px rgba(255,58,160,.25));
+      user-select:none;
+    }
+
+    h1{
+      margin: 0 0 18px;
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 900;
+      letter-spacing: .2px;
+      text-transform: lowercase;
+    }
+
+    .btnRow{
+      display:flex;
+      gap: 14px;
+      justify-content:center;
+      align-items:center;
+      margin-top: 10px;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 64px;
     }
 
     .btn{
       appearance:none;
-      border: 0;
+      border:0;
       border-radius: 999px;
       padding: 14px 26px;
-      font-weight: 800;
       font-size: 18px;
+      font-weight: 900;
       cursor:pointer;
-      background: linear-gradient(180deg, var(--pink1), #ff2c8b);
-      color: #fff;
-      box-shadow: 0 10px 22px rgba(255, 79, 163, 0.45);
       transition: transform .08s ease, filter .12s ease;
+      user-select:none;
+      box-shadow: 0 10px 22px rgba(255, 58, 160, 0.35);
     }
-    .btn:hover{ filter: brightness(1.05); }
     .btn:active{ transform: translateY(1px) scale(0.99); }
 
-    .note{
-      margin-top: 16px;
+    #yesBtn{
+      background: linear-gradient(180deg, var(--pink1), #ff188e);
+      color:#fff;
+    }
+    #yesBtn:hover{ filter: brightness(1.05); }
+
+    /* The NO button is absolutely positioned and will "run" */
+    #noBtn{
+      position: fixed; /* so it can run anywhere on screen */
+      left: 50%;
+      top: 60%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, #ffd0e6, #ff9fcd);
+      color: var(--text);
+      border: 2px solid rgba(255,58,160,.35);
+      box-shadow: 0 10px 22px rgba(122, 11, 69, 0.18);
+    }
+    #noBtn:hover{ filter: brightness(1.02); }
+
+    .hint{
+      margin-top: 10px;
       font-size: 14px;
       opacity: .85;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255,127,190,.6);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px var(--shadow);
+      display:none;
+      font-weight: 800;
     }
   </style>
 </head>
 <body>
-  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="heart">💗</div>
-      <h1 class="title">will u be mine valentine</h1>
-      <button class="btn" id="yesBtn">yess</button>
-      <div class="note">pink vibes only ✨</div>
+  <div class="card">
+    <div class="heart">💗</div>
+    <h1>will u be my valentine sasha</h1>
+
+    <div class="btnRow">
+      <button class="btn" id="yesBtn">YES</button>
+      <!-- NO is positioned fixed; it will run away -->
+      <button class="btn" id="noBtn" aria-label="No">NO</button>
     </div>
+
+    <div class="hint">Try to click “NO” 😈</div>
   </div>
 
+  <div class="toast" id="toast">YAY!! 💖💖💖</div>
+
   <script>
-    document.getElementById("yesBtn").addEventListener("click", () => {
-      // opcionalno: mala potvrda kad klikne
-      alert("yayyy 💖");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const toast = document.getElementById("toast");
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function moveNoButton(){
+      const pad = 12;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // get button size (fallback if not ready)
+      const rect = noBtn.getBoundingClientRect();
+      const bw = rect.width || 110;
+      const bh = rect.height || 52;
+
+      // pick a new random position within the viewport
+      const x = Math.random() * (vw - bw - pad*2) + pad;
+      const y = Math.random() * (vh - bh - pad*2) + pad;
+
+      noBtn.style.left = `${clamp(x, pad, vw - bw - pad)}px`;
+      noBtn.style.top  = `${clamp(y, pad, vh - bh - pad)}px`;
+      noBtn.style.transform = "translate(0, 0)";
+    }
+
+    // Run away when cursor gets close / hovers / touches
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("mousemove", moveNoButton);
+    noBtn.addEventListener("pointerenter", moveNoButton);
+
+    // On mobile, make it run when they try to tap it
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    // YES action
+    yesBtn.addEventListener("click", () => {
+      toast.style.display = "block";
+      toast.textContent = "YAY!! 💖 Sasha said YES 💖";
+      setTimeout(() => toast.style.display = "none", 2200);
+    });
+
+    // place NO nicely on load
+    window.addEventListener("load", () => {
+      noBtn.style.left = "50%";
+      noBtn.style.top = "60%";
+    });
+
+    // keep it in bounds on resize
+    window.addEventListener("resize", () => {
+      // nudge it into a valid area
+      moveNoButton();
     });
   </script>
 </body>
